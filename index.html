@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Layer Farm | Management Dashboard</title>
+<style>
+:root{--bg:#0b1210;--panel:#121e19;--panel2:#182720;--line:#294237;--green:#8ee0a1;--gold:#f2c879;--muted:#a8b8ae;--text:#f4f8f5;--red:#ff8d8d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#183829 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+header{padding:26px clamp(16px,4vw,42px);border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:13px;align-items:center}.logo{width:52px;height:52px;border-radius:17px;background:linear-gradient(135deg,var(--green),#4e9c6a);display:grid;place-items:center;color:#0b2114;font-size:26px;box-shadow:0 8px 28px #5ac27b33}
+h1{font-size:clamp(20px,3vw,29px);margin:0;letter-spacing:-.5px}.subtitle{color:var(--muted);font-size:13px;margin-top:5px}
+.header-actions{display:flex;gap:9px;flex-wrap:wrap}button,.btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer}button:hover{border-color:var(--green)}.primary{background:var(--green);color:#0a2112;border-color:var(--green)}.danger{color:var(--red)}
+main{max-width:1500px;margin:auto;padding:24px clamp(14px,3vw,34px) 45px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:28px 0 15px}.section-head h2{font-size:19px;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat,.panel,.cage{background:linear-gradient(145deg,#15231c,#101a15);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 35px #0002}.stat .label{color:var(--muted);font-size:12px}.stat .value{font-size:clamp(21px,3vw,30px);font-weight:800;margin:10px 0 6px;letter-spacing:-.6px}.stat .note{color:var(--green);font-size:12px}.stat .emoji{float:right;font-size:21px}
+.grid-2{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}.panel h3{margin:0 0 16px;font-size:16px}.bar-row{display:grid;grid-template-columns:65px 1fr 55px;gap:10px;align-items:center;margin:14px 0;font-size:12px}.bar{height:9px;border-radius:20px;background:#24352c;overflow:hidden}.bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#64b77c,var(--gold));width:0}.empty{color:var(--muted);font-size:13px;line-height:1.6}.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quick{border:1px solid var(--line);background:#14221a;border-radius:13px;padding:14px}.quick b{display:block;font-size:19px;margin-top:7px}.quick span{font-size:12px;color:var(--muted)}
+.cages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.cage{padding:0;overflow:hidden}.cage-top{padding:17px 17px 13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.cage-top h3{margin:0;font-size:16px}.tag{font-size:10px;color:var(--green);border:1px solid #3a7650;padding:5px 8px;border-radius:20px}.cage-body{padding:16px}.cage-number{font-size:28px;font-weight:800;margin-bottom:3px}.cage-number small{font-size:12px;color:var(--muted);font-weight:500}.cage-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field label{font-size:11px;color:var(--muted)}input,select,textarea{width:100%;background:#0c1510;border:1px solid #30483a;color:var(--text);padding:10px;border-radius:9px;outline:none;font:inherit;font-size:13px}input:focus,select:focus,textarea:focus{border-color:var(--green)}.wide{grid-column:1/-1}
+.forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.form-actions{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-weight:600}td{color:#e8f1eb}.money{color:var(--gold);font-weight:700}.notice{border:1px solid #78613a;background:#2b2416;color:#f4d9a4;padding:13px 15px;border-radius:12px;font-size:12px;line-height:1.6;margin-top:16px}
+footer{text-align:center;color:#81958a;font-size:12px;padding:20px;border-top:1px solid var(--line)}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cages{grid-template-columns:repeat(2,minmax(0,1fr))}.forms{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2{grid-template-columns:1fr}}
+@media(max-width:600px){header{align-items:flex-start}.stats{gap:9px}.stat{padding:14px}.cages{grid-template-columns:1fr}.forms{grid-template-columns:1fr 1fr}.cage-fields{gap:8px}.quick-grid{gap:8px}.header-actions{width:100%}.header-actions button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">🐔</div><div><h1>Royal Layer Farm</h1><div class="subtitle">Poultry management • Eggs, feed, expenses & flock health</div></div></div>
+ <div class="header-actions">
+  <span id="authStatus" class="subtitle" style="align-self:center">Local mode • this device only</span>
+  <button id="loginBtn">Login / Sign up</button>
+  <button id="logoutBtn" style="display:none">Log out</button>
+  <button id="exportBtn">Export CSV</button><button id="printBtn">Print report</button><button class="primary" id="saveBtn">Save records</button>
+ </div>
+</header>
+<main>
+ <div class="section-head" style="margin-top:4px"><div><h2>Farm overview</h2><p id="todayLabel">Your farm at a glance</p></div><div class="field" style="min-width:170px"><label for="farmName">Farm name</label><input id="farmName" value="Royal Layer Farm"></div></div>
+ <section class="stats">
+  <div class="stat"><span class="emoji">🐔</span><div class="label">TOTAL LIVE HENS</div><div class="value" id="totalHens">0</div><div class="note">Across 6 cages</div></div>
+  <div class="stat"><span class="emoji">🥚</span><div class="label">TODAY'S EGGS</div><div class="value" id="totalEggs">0</div><div class="note" id="layRate">0% laying rate</div></div>
+  <div class="stat"><span class="emoji">🌾</span><div class="label">DAILY FEED COST</div><div class="value" id="dailyFeedCost">Rs 0</div><div class="note" id="feedKg">0 kg feed/day</div></div>
+  <div class="stat"><span class="emoji">📈</span><div class="label">RECORDED NET BALANCE</div><div class="value" id="netBalance">Rs 0</div><div class="note">Sales minus recorded costs</div></div>
+  <div class="stat"><span class="emoji">🗓️</span><div class="label">THIS MONTH'S PROFIT</div><div class="value" id="monthlyProfit">Rs 0</div><div class="note" id="monthlyLabel">Current month • recorded entries</div></div>
+ </section>
+ <div class="grid-2" style="margin-top:15px">
+  <section class="panel"><h3>🥚 Egg production by cage</h3><div id="eggChart"></div><p class="empty">Enter today's egg count in each cage to update this chart.</p></section>
+  <section class="panel"><h3>📊 Farm snapshot</h3><div class="quick-grid">
+   <div class="quick"><span>Hens housed</span><b id="housed">0</b></div><div class="quick"><span>Recorded feed cost</span><b id="feedTotal">Rs 0</b></div>
+   <div class="quick"><span>Egg sales income</span><b id="salesTotal">Rs 0</b></div><div class="quick"><span>Other expenses</span><b id="expenseTotal">Rs 0</b></div>
+  </div><p class="empty" style="margin-bottom:0">The net balance uses entries recorded below; it is not a forecast.</p></section>
+ </div>
+ <div class="section-head"><div><h2>Six cage records</h2><p>Update the numbers for each cage. Data is saved in this browser.</p></div><button class="primary" id="applyCages">Update dashboard</button></div>
+ <section class="cages" id="cages"></section>
+ <div class="section-head"><div><h2>Daily farm records</h2><p>Add feed usage, egg sales and other expenses for the selected date.</p></div></div>
+ <section class="panel">
+  <div class="forms">
+   <div class="field"><label for="recordDate">Record date</label><input id="recordDate" type="date"></div>
+   <div class="field"><label for="feedUsed">Feed used (kg)</label><input id="feedUsed" type="number" min="0" step=".1" placeholder="e.g. 45"></div>
+   <div class="field"><label for="feedRate">Feed cost (Rs/kg)</label><input id="feedRate" type="number" min="0" step=".01" placeholder="e.g. 120"></div>
+   <div class="field"><label for="eggsSold">Eggs sold (count)</label><input id="eggsSold" type="number" min="0" step="1" placeholder="e.g. 800"></div>
+   <div class="field"><label for="eggPrice">Sale price (Rs/egg)</label><input id="eggPrice" type="number" min="0" step=".01" placeholder="e.g. 30"></div>
+   <div class="field"><label for="otherExpense">Other expenses (Rs)</label><input id="otherExpense" type="number" min="0" step=".01" placeholder="Medicine, labour, etc."></div>
+   <div class="field"><label for="expenseType">Expense category</label><select id="expenseType"><option>Medicine / vaccination</option><option>Labour</option><option>Electricity / water</option><option>Transport</option><option>Equipment / repairs</option><option>Other</option></select></div>
+   <div class="field"><label for="recordNote">Notes</label><input id="recordNote" placeholder="Optional note"></div>
+   <div class="form-actions wide"><button class="primary" id="addRecord">Add daily record</button><button id="clearForm">Clear form</button></div>
+  </div>
+ </section>
+ <div class="section-head"><div><h2>Transaction history</h2><p>Recorded income and expenses.</p></div><button id="clearHistory" class="danger">Clear history</button></div>
+ <section class="panel table-wrap"><table><thead><tr><th>Date</th><th>Eggs sold</th><th>Sales income</th><th>Feed cost</th><th>Other expense</th><th>Net for record</th><th>Note</th><th></th></tr></thead><tbody id="history"></tbody></table><div id="noHistory" class="empty">No transactions yet. Add your first daily record above.</div></section>
+ <section class="panel" id="loginPanel" style="display:none;margin-top:18px">
+  <h3>🔐 Sign in to sync across phone and computer</h3>
+  <p class="empty">Use the same email and password on each device. First, configure a free Firebase project and add its web config in the instructions. Until that is configured, this page only saves on this device.</p>
+  <div class="forms">
+   <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
+   <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+   <div class="form-actions"><button class="primary" id="signInBtn">Log in</button><button id="signUpBtn">Create account</button></div>
+  </div>
+  <p id="authMessage" class="empty" role="status"></p>
+ </section>
+ <div class="notice"><b>Important:</b> Without cloud setup, records are saved only in this browser on this device. Use Export CSV for a backup. For mobile + computer login, follow the Firebase setup guide included with this project. Use a strong password and never share it. Enter actual flock/feed/egg figures; estimates are not veterinary or nutrition advice.</div>
+</main>
+<footer>Royal Layer Farm • Farm records made simple 🐣</footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+$('recordDate').value=today;
+$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const defaultState={farmName:'Royal Layer Farm',cages:Array.from({length:6},(_,i)=>({name:`Cage ${i+1}`,hens:0,ageDays:0,ageMonths:0,ageYears:0,males:0,females:0,purchaseDate:'',purchaseCost:0,eggs:0,feedKg:0,feedRate:0,dead:0,notes:''})),records:[]};
+let state;
+window.__farmApp = { getState: () => state, setState: (next) => { state = next; }, render: () => { renderCages(); calc(); } };
+try{state=JSON.parse(localStorage.getItem('royalLayerFarmData'))||structuredClone(defaultState)}catch(e){state=structuredClone(defaultState)}
+if(!state.cages||state.cages.length!==6)state.cages=structuredClone(defaultState.cages);
+state.cages=state.cages.map((c,i)=>({...defaultState.cages[i],...c,
+ ageDays:c.ageDays ?? Math.round((Number(c.ageWeeks)||0)*7),
+ ageMonths:c.ageMonths ?? Number(((Number(c.ageWeeks)||0)/4.345).toFixed(1)),
+ ageYears:c.ageYears ?? Number(((Number(c.ageWeeks)||0)/52.14).toFixed(2)),
+ males:c.males ?? 0, females:c.females ?? c.hens ?? 0
+}));
+const n=v=>Math.max(0,Number(v)||0);
+const money=v=>'Rs '+Math.round(v).toLocaleString('en-PK');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderCages(){
+ $('cages').innerHTML=state.cages.map((c,i)=>`<article class="cage"><div class="cage-top"><h3>🐔 ${esc(c.name||`Cage ${i+1}`)}</h3><span class="tag">CAGE ${i+1}</span></div><div class="cage-body"><div class="cage-number">${n(c.hens).toLocaleString()} <small>total live birds</small></div><div class="empty" style="margin:4px 0 0">Female: ${n(c.females ?? c.hens)} · Male: ${n(c.males)}</div><div class="cage-fields">
+ <div class="field"><label>Cage name</label><input data-i="${i}" data-k="name" value="${esc(c.name)}"></div>
+ <div class="field"><label>Live hens</label><input data-i="${i}" data-k="hens" type="number" min="0" value="${n(c.hens)}"></div>
+ <div class="field"><label>Age (days)</label><input data-i="${i}" data-k="ageDays" type="number" min="0" step="1" value="${n(c.ageDays ?? (n(c.ageWeeks)*7))}"></div>
+ <div class="field"><label>Age (months)</label><input data-i="${i}" data-k="ageMonths" type="number" min="0" step=".1" value="${n(c.ageMonths ?? (n(c.ageWeeks)/4.345))}"></div>
+ <div class="field"><label>Age (years)</label><input data-i="${i}" data-k="ageYears" type="number" min="0" step=".01" value="${n(c.ageYears ?? (n(c.ageWeeks)/52.14))}"></div>
+ <div class="field"><label>Male birds</label><input data-i="${i}" data-k="males" type="number" min="0" step="1" value="${n(c.males)}"></div>
+ <div class="field"><label>Female hens</label><input data-i="${i}" data-k="females" type="number" min="0" step="1" value="${n(c.females ?? c.hens)}"></div>
+ <div class="field"><label>Purchase date</label><input data-i="${i}" data-k="purchaseDate" type="date" value="${esc(c.purchaseDate)}"></div>
+ <div class="field"><label>Purchase cost (Rs)</label><input data-i="${i}" data-k="purchaseCost" type="number" min="0" value="${n(c.purchaseCost)}"></div>
+ <div class="field"><label>Today's eggs</label><input data-i="${i}" data-k="eggs" type="number" min="0" value="${n(c.eggs)}"></div>
+ <div class="field"><label>Feed/day (kg)</label><input data-i="${i}" data-k="feedKg" type="number" min="0" step=".1" value="${n(c.feedKg)}"></div>
+ <div class="field"><label>Feed rate (Rs/kg)</label><input data-i="${i}" data-k="feedRate" type="number" min="0" step=".01" value="${n(c.feedRate)}"></div>
+ <div class="field"><label>Deaths / losses recorded</label><input data-i="${i}" data-k="dead" type="number" min="0" value="${n(c.dead)}"></div>
+ <div class="field"><label>Health / notes</label><input data-i="${i}" data-k="notes" value="${esc(c.notes)}" placeholder="Vaccination, health, etc."></div>
+ </div></div></article>`).join('');
+ $('cages').querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{const c=state.cages[Number(el.dataset.i)],k=el.dataset.k;c[k]=['name','purchaseDate','notes'].includes(k)?el.value:n(el.value);if(k==='hens')el.closest('.cage').querySelector('.cage-number').innerHTML=`${n(c.hens).toLocaleString()} <small>total live birds</small>`;
+ if(k==='females'||k==='males')el.closest('.cage').querySelector('.empty').textContent=`Female: ${n(c.females)} · Male: ${n(c.males)}`;}));
+}
+function calc(){
+ const hens=state.cages.reduce((s,c)=>s+n(c.hens),0),eggs=state.cages.reduce((s,c)=>s+n(c.eggs),0);
+ const feed=state.cages.reduce((s,c)=>s+n(c.feedKg),0),feedCost=state.cages.reduce((s,c)=>s+n(c.feedKg)*n(c.feedRate),0);
+ const sales=state.records.reduce((s,r)=>s+n(r.eggsSold)*n(r.eggPrice),0);
+ const recordedFeed=state.records.reduce((s,r)=>s+n(r.feedUsed)*n(r.feedRate),0);
+ const other=state.records.reduce((s,r)=>s+n(r.otherExpense),0);
+ const balance=sales-recordedFeed-other;
+ const now=new Date();
+ const monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const monthRecords=state.records.filter(r=>String(r.date||'').slice(0,7)===monthKey);
+ const monthlySales=monthRecords.reduce((s,r)=>s+n(r.eggsSold)*n(r.eggPrice),0);
+ const monthlyFeed=monthRecords.reduce((s,r)=>s+n(r.feedUsed)*n(r.feedRate),0);
+ const monthlyOther=monthRecords.reduce((s,r)=>s+n(r.otherExpense),0);
+ const monthlyProfit=monthlySales-monthlyFeed-monthlyOther;
+ $('totalHens').textContent=hens.toLocaleString();$('housed').textContent=hens.toLocaleString();$('totalEggs').textContent=eggs.toLocaleString();
+ $('layRate').textContent=(hens?Math.min(999,eggs/hens*100):0).toFixed(1)+'% laying rate (eggs ÷ live hens)';
+ $('dailyFeedCost').textContent=money(feedCost);$('feedKg').textContent=feed.toFixed(1)+' kg/day (cage totals)';
+ $('netBalance').textContent=money(balance);$('monthlyProfit').textContent=money(monthlyProfit);$('monthlyLabel').textContent=now.toLocaleDateString(undefined,{month:'long',year:'numeric'})+' • recorded entries';$('feedTotal').textContent=money(recordedFeed);$('salesTotal').textContent=money(sales);$('expenseTotal').textContent=money(other);
+ $('eggChart').innerHTML=state.cages.map((c,i)=>{let v=n(c.eggs),pct=eggs?v/eggs*100:0;return `<div class="bar-row"><span>${esc(c.name||`Cage ${i+1}`)}</span><div class="bar"><span style="width:${pct}%"></span></div><b>${v}</b></div>`}).join('');
+ renderHistory();
+}
+function save(show=true){state.farmName=$('farmName').value.trim()||'Royal Layer Farm';try{localStorage.setItem('royalLayerFarmData',JSON.stringify(state));window.dispatchEvent(new Event('farm-local-save'));if(show){$('saveBtn').textContent='Saved ✓';setTimeout(()=>$('saveBtn').textContent='Save records',1400)}}catch(e){alert('Browser storage is unavailable. Please export your records as CSV.')} }
+function renderHistory(){
+ const rows=$('history');rows.innerHTML=state.records.map((r,i)=>{let sales=n(r.eggsSold)*n(r.eggPrice),fc=n(r.feedUsed)*n(r.feedRate),net=sales-fc-n(r.otherExpense);return `<tr><td>${esc(r.date)}</td><td>${n(r.eggsSold).toLocaleString()}</td><td class="money">${money(sales)}</td><td>${money(fc)}</td><td>${money(r.otherExpense)}</td><td class="${net<0?'danger':'money'}">${money(net)}</td><td>${esc([r.expenseType,r.note].filter(Boolean).join(' — '))}</td><td><button data-del="${i}" class="danger">Delete</button></td></tr>`}).join('');
+ $('noHistory').style.display=state.records.length?'none':'block';
+ rows.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(confirm('Delete this record?')){state.records.splice(Number(b.dataset.del),1);save(false);calc()}}));
+}
+$('farmName').value=state.farmName||'Royal Layer Farm';$('farmName').addEventListener('change',()=>save(false));
+$('applyCages').addEventListener('click',()=>{save(false);calc();$('applyCages').textContent='Updated ✓';setTimeout(()=>$('applyCages').textContent='Update dashboard',1200)});
+$('saveBtn').addEventListener('click',()=>save(true));
+$('addRecord').addEventListener('click',()=>{
+ const r={date:$('recordDate').value||today,feedUsed:n($('feedUsed').value),feedRate:n($('feedRate').value),eggsSold:n($('eggsSold').value),eggPrice:n($('eggPrice').value),otherExpense:n($('otherExpense').value),expenseType:$('expenseType').value,note:$('recordNote').value.trim()};
+ if(!r.feedUsed&&!r.eggsSold&&!r.otherExpense&&!r.note){alert('Please enter at least one daily record.');return}
+ state.records.unshift(r);save(false);calc();$('recordNote').value='';alert('Daily record added and saved in this browser.');
+});
+$('clearForm').addEventListener('click',()=>['feedUsed','feedRate','eggsSold','eggPrice','otherExpense','recordNote'].forEach(id=>$(id).value=''));
+$('clearHistory').addEventListener('click',()=>{if(confirm('Delete all transaction history? This cannot be undone.')){state.records=[];save(false);calc()}});
+$('printBtn').addEventListener('click',()=>window.print());
+$('exportBtn').addEventListener('click',()=>{
+ const rows=[['Date','Eggs sold','Egg price Rs/egg','Sales Rs','Feed used kg','Feed rate Rs/kg','Feed cost Rs','Other expense Rs','Expense category','Note']];
+ state.records.forEach(r=>rows.push([r.date,r.eggsSold,r.eggPrice,n(r.eggsSold)*n(r.eggPrice),r.feedUsed,r.feedRate,n(r.feedUsed)*n(r.feedRate),r.otherExpense,r.expenseType,r.note]));
+ rows.push([],['Cage','Live birds total','Age days','Age months','Age years','Male birds','Female hens','Purchase date','Purchase cost Rs','Today eggs','Feed kg/day','Feed rate Rs/kg','Deaths/losses','Health notes']);
+ state.cages.forEach(c=>rows.push([c.name,c.hens,c.ageDays ?? n(c.ageWeeks)*7,c.ageMonths ?? n(c.ageWeeks)/4.345,c.ageYears ?? n(c.ageWeeks)/52.14,c.males,c.females,c.purchaseDate,c.purchaseCost,c.eggs,c.feedKg,c.feedRate,c.dead,c.notes]));
+ const csv=rows.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='royal-layer-farm-records.csv';a.click();URL.revokeObjectURL(url);
+});
+renderCages();calc();
+</script>
+
+<!-- Cloud login requires Firebase Authentication + Firestore configuration; see the companion setup guide. -->
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyCwL7mN1Crd-cODs3hlYFbdec35tUes3zY",
+  authDomain: "royal-layer-farm.firebaseapp.com",
+  projectId: "royal-layer-farm",
+  storageBucket: "royal-layer-farm.firebasestorage.app",
+  messagingSenderId: "696893437247",
+  appId: "1:696893437247:web:6dc33bd8e717d8c5944f8a"
+};
+const configured = firebaseConfig.apiKey.startsWith("AIza") &&
+  !firebaseConfig.projectId.startsWith("PASTE_") &&
+  !firebaseConfig.appId.startsWith("PASTE_");
+const statusEl = document.getElementById('authStatus');
+const panel = document.getElementById('loginPanel');
+const loginBtn = document.getElementById('loginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const authMessage = document.getElementById('authMessage');
+let auth = null, db = null, currentUser = null, cloudReady = false;
+
+loginBtn.addEventListener('click', () => {
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+  if (!configured) {
+    authMessage.textContent = 'Cloud login abhi configured nahi hai. Firebase project bana kar config values add karni hongi.';
+  }
+});
+function setAuthMessage(msg){ authMessage.textContent = msg; }
+function updateAuthUI(user){
+  currentUser = user || null;
+  loginBtn.style.display = user ? 'none' : 'inline-block';
+  logoutBtn.style.display = user ? 'inline-block' : 'none';
+  statusEl.textContent = user ? 'Cloud sync • ' + user.email : 'Local mode • this device only';
+}
+async function startFirebase(){
+  if (!configured) return;
+  try {
+    const appMod = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js');
+    const authMod = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js');
+    const dbMod = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+    const app = appMod.initializeApp(firebaseConfig);
+    auth = authMod.getAuth(app);
+    db = dbMod.getFirestore(app);
+    window.__farmFirebase = {auth, db, authMod, dbMod};
+    authMod.onAuthStateChanged(auth, async user => {
+      updateAuthUI(user);
+      if (user) {
+        try {
+          const ref = dbMod.doc(db, 'users', user.uid, 'farmData', 'main');
+          const snap = await dbMod.getDoc(ref);
+          if (snap.exists()) {
+            const remote = snap.data().state;
+            if (remote && remote.cages && remote.records) {
+              window.__farmApp.setState(remote);
+              document.getElementById('farmName').value = remote.farmName || 'Royal Layer Farm';
+              window.__farmApp.render();
+              localStorage.setItem('royalLayerFarmData', JSON.stringify(window.__farmApp.getState()));
+            }
+          } else {
+            await dbMod.setDoc(ref, {state: window.__farmApp.getState(), updatedAt: dbMod.serverTimestamp()});
+          }
+          cloudReady = true;
+          setAuthMessage('Login successful. Your farm data is syncing to your account.');
+        } catch (e) {
+          setAuthMessage('Cloud data load failed. Check Firestore rules and internet connection.');
+        }
+      } else {
+        cloudReady = false;
+      }
+    });
+  } catch (e) {
+    statusEl.textContent = 'Local mode • Firebase setup needed';
+  }
+}
+async function authenticate(mode){
+  if (!configured) {
+    setAuthMessage('Firebase config fill karna zaroori hai. Is waqt login/cloud sync active nahi hai.');
+    return;
+  }
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  if (!email || password.length < 6) {
+    setAuthMessage('Valid email aur kam az kam 6 characters ka password enter karein.');
+    return;
+  }
+  try {
+    if (mode === 'signup') await window.__farmFirebase.authMod.createUserWithEmailAndPassword(auth,email,password);
+    else await window.__farmFirebase.authMod.signInWithEmailAndPassword(auth,email,password);
+    panel.style.display = 'none';
+  } catch(e) {
+    setAuthMessage(e.code === 'auth/email-already-in-use' ? 'Ye email pehle se registered hai. Login karein.' :
+      e.code === 'auth/invalid-credential' ? 'Email ya password theek nahi.' :
+      e.code === 'auth/weak-password' ? 'Password kam az kam 6 characters ka hona chahiye.' :
+      'Login error: ' + (e.code || 'Please check Firebase setup and internet.'));
+  }
+}
+document.getElementById('signInBtn').addEventListener('click', () => authenticate('login'));
+document.getElementById('signUpBtn').addEventListener('click', () => authenticate('signup'));
+logoutBtn.addEventListener('click', async () => {
+  if (auth) await window.__farmFirebase.authMod.signOut(auth);
+  updateAuthUI(null);
+});
+window.addEventListener('farm-local-save', async () => {
+  if (!cloudReady || !currentUser) return;
+  try {
+    const ref = window.__farmFirebase.dbMod.doc(db, 'users', currentUser.uid, 'farmData', 'main');
+    await window.__farmFirebase.dbMod.setDoc(ref, {state: window.__farmApp.getState(), updatedAt: window.__farmFirebase.dbMod.serverTimestamp()});
+    statusEl.textContent = 'Cloud sync • saved';
+  } catch(e) {
+    statusEl.textContent = 'Cloud sync error • export a backup';
+  }
+});
+await startFirebase();
+</script>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyCwL7mN1Crd-cODs3hlYFbdec35tUes3zY",
+    authDomain: "royal-layer-farm.firebaseapp.com",
+    projectId: "royal-layer-farm",
+    storageBucket: "royal-layer-farm.firebasestorage.app",
+    messagingSenderId: "696893437247",
+    appId: "1:696893437247:web:6dc33bd8e717d8c5944f8a"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+</script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCwL7mN1Crd-cODs3hlYFbdec35tUes3zY",
+  authDomain: "royal-layer-farm.firebaseapp.com",
+  projectId: "royal-layer-farm",
+  appId: "1:696893437247:web:6dc33bd8e717d8c5944f8a"
+};
+</body>
+</html>
